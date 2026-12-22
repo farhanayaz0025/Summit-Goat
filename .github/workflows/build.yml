@@ -28,11 +28,19 @@ jobs:
 
       - name: Install Android SDK
         run: |
-          yes | sudo ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
           ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Prepare Android Debug Keystore
+        run: |
+          mkdir -p "$HOME/.config/.android"
+          chmod -R u+rwX "$HOME/.config"
+          mkdir -p "$HOME/.android"
+          chmod -R u+rwX "$HOME/.android"
+
       - name: Build Summit Goat APK
-        run: gradle --no-daemon -p summit-goat assembleDebug
+        run: |
+          gradle --no-daemon -p summit-goat assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
