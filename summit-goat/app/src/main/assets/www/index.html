@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Summit Goat</title>
+<meta name="claude:search" content="Summit Goat is a one-button climbing game. A white mountain goat hops up floating blocks in the sky, timing each jump around leopards, scorpions and eagles. 100 levels, each longer and harder than the last, on phone or desktop. Similar to an endless jumper or Doodle Jump style arcade game.">
+<meta name="theme-color" content="#1d3a73">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Summit Goat game"></canvas>
+
+<div id="hud" hidden>
+  <div class="hud-left">
+    <div class="chip" id="hud-level">Level 1 / 100</div>
+    <div class="chip chip-score" id="hud-score">0</div>
+  </div>
+  <div class="hud-mid">
+    <div class="climb" role="progressbar" aria-label="Climb progress" aria-valuemin="0" aria-valuemax="100" id="hud-bar">
+      <div class="climb-fill" id="hud-fill"></div>
+    </div>
+    <div class="climb-text" id="hud-blocks">0 / 100 blocks</div>
+  </div>
+  <div class="hud-right">
+    <button class="icon-btn" id="btn-sound" type="button" aria-label="Sound on" data-act="sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="#27304a"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#27304a" stroke-width="2" stroke-linecap="round"/><path class="slash" d="M15 9l6 6M21 9l-6 6" stroke="#e0413a" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause" data-act="pause"><span class="ico-pause"></span></button>
+  </div>
+  <div class="chip chip-poison" id="hud-poison" hidden>Poisoned: 1 jump left</div>
+</div>
+
+<div id="banner" hidden><div class="banner-title" id="banner-title"></div><div class="banner-sub" id="banner-sub"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section class="panel" id="menu" hidden>
+  <div class="card card-menu">
+    <img class="logo" src="assets/logo.svg" alt="Summit Goat" width="520" height="224">
+    <p class="lede">Hop up the floating blocks. Reach the summit. Do it 100 times.</p>
+    <div class="stack">
+      <button class="btn btn-primary" type="button" data-act="play">Play</button>
+      <button class="btn" type="button" data-act="continue" id="btn-continue" hidden>Continue</button>
+      <div class="row">
+        <button class="btn btn-small" type="button" data-act="levels">Levels</button>
+        <button class="btn btn-small" type="button" data-act="howto">How to play</button>
+      </div>
+    </div>
+    <p class="best" id="menu-best"></p>
+  </div>
+</section>
+
+<section class="panel" id="levels" hidden>
+  <div class="card card-wide">
+    <h2>Choose a mountain</h2>
+    <p class="sub">Level n has n &times; 100 blocks. Picking a level starts it with 0 points.</p>
+    <div class="level-grid" id="level-grid"></div>
+    <button class="btn btn-small" type="button" data-act="back">Back</button>
+  </div>
+</section>
+
+<section class="panel" id="howto" hidden>
+  <div class="card card-wide">
+    <h2>How to play</h2>
+    <p class="rule"><b>Tap, click or press Space</b> to jump to the next block. Land on the gold ring when nothing is standing on it.</p>
+    <ul class="foes">
+      <li><img src="assets/leopard_1.svg" alt="" width="84" height="45"><div><b>Leopard</b>Land on it and the game is over.</div></li>
+      <li><img src="assets/scorpion_1.svg" alt="" width="64" height="45"><div><b>Scorpion</b>Poisoned. You fall 2 blocks and get one more jump, then the game is over.</div></li>
+      <li><img src="assets/eagle_1.svg" alt="" width="62" height="49"><div><b>Eagle</b>A red warning shows its path. If it hits you, you drop 2 blocks. Jump out of its way.</div></li>
+      <li><img src="assets/block_crack.svg" alt="" width="84" height="40"><div><b>Cracked blocks</b>They crumble if you wait too long. You drop 1 block.</div></li>
+    </ul>
+    <p class="rule">Each jump scores <b>2</b>. Each new block scores <b>5</b>. Reach the top of level 100 for <b>1000</b> more. A flag block every 100 blocks saves your place for this run.</p>
+    <button class="btn btn-small" type="button" data-act="back">Back</button>
+  </div>
+</section>
+
+<section class="panel" id="pause" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="stack">
+      <button class="btn btn-primary" type="button" data-act="resume">Resume</button>
+      <button class="btn" type="button" data-act="retry">Try level again</button>
+      <button class="btn btn-small" type="button" data-act="menu">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="clear" hidden>
+  <div class="card">
+    <h2 id="clear-title">Level cleared</h2>
+    <dl class="stats" id="clear-stats"></dl>
+    <div class="stack">
+      <button class="btn btn-primary" type="button" data-act="next" id="btn-next">Next level</button>
+      <button class="btn btn-small" type="button" data-act="menu">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="over" hidden>
+  <div class="card">
+    <h2>Game over</h2>
+    <p class="sub" id="over-cause"></p>
+    <dl class="stats" id="over-stats"></dl>
+    <div class="stack">
+      <button class="btn btn-primary" type="button" data-act="restart">Restart</button>
+      <button class="btn" type="button" data-act="retry" id="btn-retry">Try level again</button>
+      <button class="btn btn-small" type="button" data-act="menu">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="win" hidden>
+  <div class="card">
+    <h2>Summit reached!</h2>
+    <p class="sub">All 100 levels climbed. Game over, you win.</p>
+    <dl class="stats" id="win-stats"></dl>
+    <div class="stack">
+      <button class="btn btn-primary" type="button" data-act="restart">Restart</button>
+      <button class="btn btn-small" type="button" data-act="menu">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<div id="loading"><div class="loading-text" id="loading-text">Loading the mountain</div></div>
+
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
