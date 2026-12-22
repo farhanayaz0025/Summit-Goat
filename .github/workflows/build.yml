@@ -1,5 +1,4 @@
 
-
 name: Summit Goat APK Build
 
 on:
@@ -43,7 +42,8 @@ jobs:
           chmod -R u+rwX "$HOME/.android"
 
       - name: Build Summit Goat APK
-        run: gradle --no-daemon -p summit-goat assembleDebug
+        run: |
+          gradle --no-daemon -p summit-goat assembleDebug
 
       - name: Publish Direct APK Download
         env:
@@ -51,7 +51,9 @@ jobs:
         run: |
           APK="summit-goat/app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
-          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+
+          TAG="v1.0.${GITHUB_RUN_NUMBER}-build${GITHUB_RUN_ATTEMPT}"
+
           gh release create "$TAG" "$APK#Summit-Goat.apk" \
             --title "Summit Goat APK $TAG" \
             --notes "Download and install Summit Goat for Android."
